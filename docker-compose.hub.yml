@@ -1,0 +1,50 @@
+# A donner a une personne qui veut lancer le projet depuis Docker Hub,
+# SANS avoir le code source sur son appareil.
+#
+# Sur SON appareil :
+#   1. Installer et demarrer Docker Desktop
+#   2. Copier ce seul fichier dans un dossier vide
+#   3. docker compose -f docker-compose.hub.yml up -d
+#   4. Ouvrir http://localhost:8000
+#   Arret : docker compose -f docker-compose.hub.yml down
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: olist_db
+    environment:
+      - POSTGRES_DB=olist_warehouse
+      - POSTGRES_USER=olist_user
+      - POSTGRES_PASSWORD=django
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olist_user -d olist_warehouse"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    # Image publiee sur Docker Hub (pas de "build", pas de volume sur le code)
+    image: harris19y485/olist-projet8:latest
+    container_name: olist_web
+    # Cree les tables au premier demarrage, puis lance le serveur
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DB_HOST=db
+      - DB_NAME=olist_warehouse
+      - DB_USER=olist_user
+      - DB_PASSWORD=django
+      # Cle API Groq pour l'assistant IA : lue depuis le fichier .env
+      # place a cote de ce compose (jamais dans l'image Docker Hub)
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+
+volumes:
+  postgres_data:
