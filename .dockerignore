@@ -1,0 +1,34 @@
+# Versionnage et IDE
+.git
+.github
+.idea
+.vscode
+
+# Environnement virtuel (les packages sont reinstalles via requirements.txt)
+.venv
+venv
+env
+
+# Secrets : ne jamais copier .env dans l'image
+.env
+
+# Python
+__pycache__
+*.py[cod]
+*.sqlite3
+.pytest_cache
+.mypy_cache
+.ipynb_checkpoints
+
+# Donnees volumineuses (chargees en local via le volume docker-compose)
+data/
+
+# Documentation / soutenance, inutiles a l'execution
+notebooks
+docs
+soutenance_projet8_olist.pptx
+architecture_agent_icones_edited.png
+
+# Logs
+*.log
+logs
